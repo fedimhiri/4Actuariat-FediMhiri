@@ -1,0 +1,39 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: test_db
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    image: fedimhiri-4actuariat-gestionprojets-backend:1.0
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/test_db
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    image: fedimhiri-4actuariat-gestionprojets-frontend:1.0
+    ports:
+      - "127.0.0.1:4200:80"
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
+    external: true
+    name: devops-mysql-data
