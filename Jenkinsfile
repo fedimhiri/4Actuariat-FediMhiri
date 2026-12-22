@@ -80,6 +80,29 @@ pipeline {
             }
         }
 
+        stage('Deploiement Kubernetes') {
+            steps {
+                withCredentials([file(
+                    credentialsId: 'kubeconfig-gestionprojets',
+                    variable: 'KUBECONFIG'
+                )]) {
+                    sh '''
+                        set -e
+
+                        kubectl -n gestionprojets set image deployment/backend backend=fedi07/fedimhiri-4actuariat-gestionprojets-backend:1.0-${BUILD_NUMBER}
+
+                        kubectl -n gestionprojets rollout status deployment/backend --timeout=300s
+
+                        kubectl -n gestionprojets set image deployment/frontend frontend=fedi07/fedimhiri-4actuariat-gestionprojets-frontend:1.0-${BUILD_NUMBER}
+
+                        kubectl -n gestionprojets rollout status deployment/frontend --timeout=300s
+
+                        kubectl -n gestionprojets get deployments,pods,services
+                    '''
+                }
+            }
+        }
+
     }
 
     post {
