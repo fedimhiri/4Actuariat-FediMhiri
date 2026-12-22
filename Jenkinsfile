@@ -51,6 +51,35 @@ pipeline {
                 }
             }
         }
+
+        stage('Build images Docker') {
+            steps {
+                sh 'docker build -t fedi07/fedimhiri-4actuariat-gestionprojets-backend:1.0-${BUILD_NUMBER} backend'
+                sh 'docker build -t fedi07/fedimhiri-4actuariat-gestionprojets-frontend:1.0-${BUILD_NUMBER} frontend'
+            }
+        }
+
+        stage('Push Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-ci',
+                    usernameVariable: 'DOCKERHUB_USERNAME',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    sh '''
+                        set +x
+                        export DOCKER_CONFIG="$(mktemp -d)"
+                        trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+
+                        printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+
+                        docker push fedi07/fedimhiri-4actuariat-gestionprojets-backend:1.0-${BUILD_NUMBER}
+                        docker push fedi07/fedimhiri-4actuariat-gestionprojets-frontend:1.0-${BUILD_NUMBER}
+                    '''
+                }
+            }
+        }
+
     }
 
     post {
