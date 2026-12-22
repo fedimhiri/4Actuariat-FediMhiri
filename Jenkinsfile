@@ -36,7 +36,7 @@ pipeline {
                         credentialsId: 'sonar-backend-token',
                         variable: 'SONAR_TOKEN'
                     )]) {
-                        sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.projectKey=backend -Dsonar.qualitygate.wait=true'
+                        sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.projectKey=4Actuariat-FediMhiri -Dsonar.qualitygate.wait=true'
                     }
                 }
             }
