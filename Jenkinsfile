@@ -17,7 +17,13 @@ pipeline {
         stage('Build et Tests Backend') {
             steps {
                 dir('backend') {
-                    sh 'mvn -B clean verify'
+                    withCredentials([usernamePassword(
+                        credentialsId: 'mysql-ci',
+                        usernameVariable: 'SPRING_DATASOURCE_USERNAME',
+                        passwordVariable: 'SPRING_DATASOURCE_PASSWORD'
+                    )]) {
+                        sh 'mvn -B clean verify'
+                    }
                     sh 'test -f target/backend-1.0.0.jar'
                 }
             }
