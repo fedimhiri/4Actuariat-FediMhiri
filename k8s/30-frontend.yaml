@@ -18,6 +18,13 @@ spec:
           image: fedi07/fedimhiri-4actuariat-gestionprojets-frontend:1.0
           ports:
             - containerPort: 80
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
           readinessProbe:
             httpGet:
               path: /
