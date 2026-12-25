@@ -2,7 +2,10 @@ package tn.esprit.backend.controller;
 
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.backend.entity.Entreprise;
+
+import tn.esprit.backend.dto.request.EntrepriseRequest;
+import tn.esprit.backend.dto.response.EntrepriseResponse;
+import tn.esprit.backend.mapper.EntrepriseMapper;
 import tn.esprit.backend.service.IEntrepriseService;
 
 import java.util.List;
@@ -12,16 +15,28 @@ import java.util.List;
 @AllArgsConstructor
 public class EntrepriseController {
 
-    IEntrepriseService entrepriseService;
+    private final IEntrepriseService entrepriseService;
 
     @PostMapping("/add")
-    public Entreprise addEntreprise(@RequestBody Entreprise entreprise) {
-        return entrepriseService.addEntreprise(entreprise);
+    public EntrepriseResponse addEntreprise(
+            @RequestBody EntrepriseRequest request) {
+
+        return EntrepriseMapper.toResponse(
+                entrepriseService.addEntreprise(
+                        EntrepriseMapper.toNewEntity(request)
+                )
+        );
     }
 
     @PutMapping("/update")
-    public Entreprise updateEntreprise(@RequestBody Entreprise entreprise) {
-        return entrepriseService.updateEntreprise(entreprise);
+    public EntrepriseResponse updateEntreprise(
+            @RequestBody EntrepriseRequest request) {
+
+        return EntrepriseMapper.toResponse(
+                entrepriseService.updateEntreprise(
+                        EntrepriseMapper.toEntity(request)
+                )
+        );
     }
 
     @DeleteMapping("/delete/{id}")
@@ -30,12 +45,20 @@ public class EntrepriseController {
     }
 
     @GetMapping("/get/{id}")
-    public Entreprise getEntrepriseById(@PathVariable Long id) {
-        return entrepriseService.getEntrepriseById(id);
+    public EntrepriseResponse getEntrepriseById(
+            @PathVariable Long id) {
+
+        return EntrepriseMapper.toResponse(
+                entrepriseService.getEntrepriseById(id)
+        );
     }
 
     @GetMapping("/all")
-    public List<Entreprise> getAllEntreprises() {
-        return entrepriseService.getAllEntreprises();
+    public List<EntrepriseResponse> getAllEntreprises() {
+
+        return entrepriseService.getAllEntreprises()
+                .stream()
+                .map(EntrepriseMapper::toResponse)
+                .toList();
     }
 }

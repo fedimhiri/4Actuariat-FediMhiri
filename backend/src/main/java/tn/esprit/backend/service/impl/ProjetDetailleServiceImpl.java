@@ -1,7 +1,10 @@
 package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.backend.entity.Projet;
 import tn.esprit.backend.entity.ProjetDetaille;
 import tn.esprit.backend.repository.ProjetDetailleRepository;
@@ -14,17 +17,34 @@ import java.util.List;
 @AllArgsConstructor
 public class ProjetDetailleServiceImpl implements IProjetDetailleService {
 
-    ProjetDetailleRepository projetDetailleRepository;
-    ProjetRepository projetRepository;
+    private final ProjetDetailleRepository projetDetailleRepository;
+    private final ProjetRepository projetRepository;
 
     @Override
-    public ProjetDetaille addProjetDetaille(ProjetDetaille projetDetaille) {
-        return projetDetailleRepository.save(projetDetaille);
+    @Transactional
+    public ProjetDetaille addProjetDetaille(ProjetDetaille detail) {
+        detail.setProjet(resolveProjet(detail.getProjet()));
+        return projetDetailleRepository.save(detail);
     }
 
     @Override
-    public ProjetDetaille updateProjetDetaille(ProjetDetaille projetDetaille) {
-        return projetDetailleRepository.save(projetDetaille);
+    @Transactional
+    public ProjetDetaille updateProjetDetaille(ProjetDetaille detail) {
+        if (detail.getId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Identifiant projet detaille obligatoire");
+        }
+
+        ProjetDetaille existing = requireDetail(detail.getId());
+
+        existing.setDescription(detail.getDescription());
+        existing.setTechnologie(detail.getTechnologie());
+        existing.setCoutProvisoire(detail.getCoutProvisoire());
+        existing.setDateDebut(detail.getDateDebut());
+        existing.setProjet(resolveProjet(detail.getProjet()));
+
+        return projetDetailleRepository.save(existing);
     }
 
     @Override
@@ -48,10 +68,43 @@ public class ProjetDetailleServiceImpl implements IProjetDetailleService {
     }
 
     @Override
-    public ProjetDetaille assignProjetDetailleToProjet(Long projetDetailleId, Long projetId) {
-        ProjetDetaille projetDetaille = projetDetailleRepository.findById(projetDetailleId).orElse(null);
-        Projet projet = projetRepository.findById(projetId).orElse(null);
-        projetDetaille.setProjet(projet);
-        return projetDetailleRepository.save(projetDetaille);
+    @Transactional
+    public ProjetDetaille assignProjetDetailleToProjet(
+            Long projetDetailleId, Long projetId) {
+
+        ProjetDetaille detail = requireDetail(projetDetailleId);
+        Projet projet = requireProjet(projetId);
+
+        detail.setProjet(projet);
+
+        return projetDetailleRepository.save(detail);
+    }
+
+    private ProjetDetaille requireDetail(Long id) {
+        return projetDetailleRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Projet detaille introuvable"));
+    }
+
+    private Projet requireProjet(Long id) {
+        return projetRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Projet introuvable"));
+    }
+
+    private Projet resolveProjet(Projet projet) {
+        if (projet == null) {
+            return null;
+        }
+
+        if (projet.getId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Identifiant projet obligatoire");
+        }
+
+        return requireProjet(projet.getId());
     }
 }
