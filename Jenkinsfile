@@ -112,10 +112,55 @@ pipeline {
     post {
         success {
             echo 'Pipeline execute avec succes'
+
+            emailext(
+                to: 'mhirifedi22@gmail.com',
+                subject: "SUCCESS - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                mimeType: 'text/plain',
+                body: """Bonjour,
+
+Le pipeline CI/CD a ete execute avec succes.
+
+Projet : Gestion des Projets
+Pipeline : ${env.JOB_NAME}
+Build : #${env.BUILD_NUMBER}
+Statut : SUCCESS
+
+Details : ${env.BUILD_URL}
+
+Cordialement,
+Jenkins CI/CD
+"""
+            )
         }
 
         failure {
             echo 'Erreur pendant le pipeline'
+
+            emailext(
+                to: 'mhirifedi22@gmail.com',
+                subject: "FAILURE - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                mimeType: 'text/plain',
+                body: """Bonjour,
+
+Le pipeline CI/CD a rencontre une erreur.
+
+Projet : Gestion des Projets
+Pipeline : ${env.JOB_NAME}
+Build : #${env.BUILD_NUMBER}
+Statut : FAILURE
+
+Console Jenkins :
+${env.BUILD_URL}console
+
+Cordialement,
+Jenkins CI/CD
+"""
+            )
+        }
+
+        always {
+            echo 'Execution du pipeline terminee'
         }
     }
 }
